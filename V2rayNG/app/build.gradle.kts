@@ -14,28 +14,23 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.patterniha.pattng"
+        applicationId = "com.ilioner1.ilyng"
         minSdk = 29
         targetSdk = 37
         versionCode = 763
         versionName = (project.findProperty("pattngVersion") as? String)?.takeIf { it.isNotBlank() } ?: "2.4.3"
 
-        val abiFilterList = (properties["ABI_FILTERS"] as? String)?.split(';')
+        val abiFilterList = (properties["ABI_FILTERS"] as? String)
+            ?.split(';')
+            ?.filter(String::isNotBlank)
+            .orEmpty()
+            .ifEmpty { listOf("arm64-v8a") }
         splits {
             abi {
                 isEnable = true
                 reset()
-                if (!abiFilterList.isNullOrEmpty()) {
-                    include(*abiFilterList.toTypedArray())
-                } else {
-                    include(
-                        "arm64-v8a",
-                        "armeabi-v7a",
-                        "x86_64",
-                        "x86"
-                    )
-                }
-                isUniversalApk = abiFilterList.isNullOrEmpty()
+                include(*abiFilterList.toTypedArray())
+                isUniversalApk = false
             }
         }
 
@@ -99,7 +94,7 @@ android {
                     // PattNG: GitHub lists a release's files by name, and a version starts with a digit, which sorts
                     // before "fdroid": the F-Droid files come after the others. The app's update check finds its file
                     // by "fdroid" and the ABI anywhere in the name, see UpdateCheckerManager.getDownloadUrl.
-                    output.outputFileName = "PattNG_fdroid_${variant.versionName}_${abi}.apk"
+                    output.outputFileName = "ilyng_fdroid_${variant.versionName}_${abi}.apk"
                     if (versionCodes.containsKey(abi)) {
                         output.versionCodeOverride =
                             (100 * variant.versionCode + versionCodes[abi]!!).plus(5000000)
@@ -119,7 +114,7 @@ android {
                     else
                         "universal"
 
-                    output.outputFileName = "PattNG_${variant.versionName}_${abi}.apk"
+                    output.outputFileName = "ilyng_${variant.versionName}_${abi}.apk"
                     if (versionCodes.containsKey(abi)) {
                         output.versionCodeOverride =
                             (1000000 * versionCodes[abi]!!).plus(variant.versionCode)

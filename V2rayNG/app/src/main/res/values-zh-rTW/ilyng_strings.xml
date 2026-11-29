@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ip_resolve_title">IP 解析</string>
+    <string name="ip_resolve_slot">IP %1$d</string>
+    <string name="ip_resolve_profile_required">請先選擇使用 WebSocket 和 TLS 的 VLESS 設定檔。</string>
+    <string name="ip_resolve_save">儲存 IP 位址</string>
+    <string name="ip_resolve_invalid">請輸入不重複的 IPv4 或 IPv6 位址。</string>
+    <string name="ip_resolve_save_failed">無法儲存 IP 位址。</string>
+</resources>

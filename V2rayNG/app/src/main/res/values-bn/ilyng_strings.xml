@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ip_resolve_title">আইপি রিজলভ</string>
+    <string name="ip_resolve_slot">আইপি %1$d</string>
+    <string name="ip_resolve_profile_required">প্রথমে TLS সহ VLESS WebSocket প্রোফাইল বেছে নিন।</string>
+    <string name="ip_resolve_save">আইপি ঠিকানা সংরক্ষণ করুন</string>
+    <string name="ip_resolve_invalid">ভিন্ন ভিন্ন IPv4 বা IPv6 ঠিকানা দিন।</string>
+    <string name="ip_resolve_save_failed">আইপি ঠিকানা সংরক্ষণ করা যায়নি।</string>
+</resources>

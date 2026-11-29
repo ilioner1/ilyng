@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ip_resolve_title">IP ünvanları</string>
+    <string name="ip_resolve_slot">IP %1$d</string>
+    <string name="ip_resolve_profile_required">Əvvəlcə TLS üzərindən WebSocket istifadə edən VLESS profili seçin.</string>
+    <string name="ip_resolve_save">IP ünvanlarını saxla</string>
+    <string name="ip_resolve_invalid">Təkrarlanmayan IPv4 və ya IPv6 ünvanları daxil edin.</string>
+    <string name="ip_resolve_save_failed">IP ünvanları saxlanmadı.</string>
+</resources>

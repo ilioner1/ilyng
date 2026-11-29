@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ip_resolve_title">Разрешение IP</string>
+    <string name="ip_resolve_slot">IP %1$d</string>
+    <string name="ip_resolve_profile_required">Сначала выберите профиль VLESS с WebSocket и TLS.</string>
+    <string name="ip_resolve_save">Сохранить IP-адреса</string>
+    <string name="ip_resolve_invalid">Введите уникальные адреса IPv4 или IPv6.</string>
+    <string name="ip_resolve_save_failed">Не удалось сохранить IP-адреса.</string>
+</resources>

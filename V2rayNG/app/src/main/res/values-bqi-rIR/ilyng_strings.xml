@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ip_resolve_title">آی‌پی ریزالو</string>
+    <string name="ip_resolve_slot">آی‌پی %1$d</string>
+    <string name="ip_resolve_profile_required">اول یک پروفایل VLESS با WebSocket و TLS انتخاب کنین.</string>
+    <string name="ip_resolve_save">ذخیرهٔ آی‌پی‌ها</string>
+    <string name="ip_resolve_invalid">آی‌پی‌های تکراری وارد نکنین. IPv4 یا IPv6 بنویسین.</string>
+    <string name="ip_resolve_save_failed">آی‌پی‌ها ذخیره نشدن.</string>
+</resources>

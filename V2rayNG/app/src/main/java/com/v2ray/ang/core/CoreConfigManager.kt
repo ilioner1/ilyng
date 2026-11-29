@@ -18,6 +18,7 @@ import com.v2ray.ang.enums.EConfigType
 import com.v2ray.ang.enums.NetworkType
 import com.v2ray.ang.extension.isNotNullEmpty
 import com.v2ray.ang.fmt.CustomOutboundFmt
+import com.v2ray.ang.handler.IpResolveSettings
 import com.v2ray.ang.handler.MmkvManager
 import com.v2ray.ang.handler.SettingsManager
 import com.v2ray.ang.util.HttpUtil
@@ -51,7 +52,7 @@ object CoreConfigManager {
             val dependency = AetherDependency.of(configContext.resolvedOutbounds)
             aetherFailure(context, guid, dependency)?.let { return it }
             if (takesExitNodeName(dependency, configContext.resolvedOutbounds)) return exitNodeNameFailure(context, guid)
-            val v2rayConfig = buildUnifiedConfig(configContext)
+            val v2rayConfig = buildUnifiedConfig(configContext, resolvePrimaryIps = true)
             if (lacksMainOutbound(v2rayConfig)) return mainOutboundFailure(context, guid)
             unbuiltRoutingTarget(v2rayConfig)?.let { return routingTargetFailure(context, guid, it) }
             unbuiltGroupFallback(v2rayConfig)?.let { return groupFallbackFailure(context, guid, it) }
@@ -262,7 +263,10 @@ object CoreConfigManager {
      * The analyzed outbound plan is consumed in order and converted to concrete
      * outbounds before routing, DNS, and runtime extras are assembled.
      */
-    private fun buildUnifiedConfig(configContext: CoreConfigContext): V2rayConfig {
+    private fun buildUnifiedConfig(
+        configContext: CoreConfigContext,
+        resolvePrimaryIps: Boolean = false,
+    ): V2rayConfig {
         require(configContext.resolvedOutbounds.isNotEmpty()) { "resolvedOutbounds must not be empty for a non-CUSTOM context" }
         val primaryResolvedOutbound = configContext.resolvedOutbounds.first()
 
@@ -292,7 +296,28 @@ object CoreConfigManager {
             )
         }
 
-        // User routing rules (policyGroupBalancerTags rewrites TAG_PROXY→balancer when main is POLICYGROUP).
+        if (resolvePrimaryIps && primaryResolvedOutbound.resolvedType == CoreResolvedType.NORMAL &&
+            IpResolveSettings.supports(primaryResolvedOutbound.entry.profile)
+        ) {
+            val addresses = IpResolveSettings.slots(configContext.guid)
+                .mapNotNull(IpResolveSettings::normalize).filter(String::isNotEmpty).distinct()
+            val original = v2rayConfig.outbounds.firstOrNull { it.tag == AppConfig.TAG_PROXY }
+            val paths = original?.let { IpResolveOutbounds.build(it, addresses) }.orEmpty()
+            if (paths.isNotEmpty() && paths.none { it.tag in existingTags } && original != null) {
+                v2rayConfig.outbounds.remove(original)
+                v2rayConfig.outbounds.addAll(0, paths)
+                val strategy = buildBalancerStrategy(
+                    strategyType = BalancerStrategyType.LEAST_LOAD,
+                    selector = listOf(IpResolveOutbounds.TAG_PREFIX),
+                    fallbackTag = paths.first().tag,
+                )
+                v2rayConfig.routing.balancers = v2rayConfig.routing.balancers.orEmpty() + strategy.balancer
+                balancerStrategies.add(strategy)
+                policyGroupBalancerTags[AppConfig.TAG_PROXY] = strategy.balancer.tag
+            }
+        }
+
+        // User routing rules (policyGroupBalancerTags rewrites TAG_PROXY to its balancer).
         configureRouting(configContext, v2rayConfig, policyGroupBalancerTags)
         configureDns(configContext, v2rayConfig, policyGroupBalancerTags)
         configureLocalDns(configContext, v2rayConfig)
@@ -300,7 +325,7 @@ object CoreConfigManager {
 
         // (added by getDns / getCustomLocalDns) to use the balancer, then add
         // the catch-all balancer rule.
-        if (primaryResolvedOutbound.resolvedType == CoreResolvedType.POLICYGROUP) {
+        if (AppConfig.TAG_PROXY in policyGroupBalancerTags) {
             if (v2rayConfig.routing.domainStrategy == "IPIfNonMatch") {
                 v2rayConfig.routing.rules.add(
                     V2rayConfig.RoutingBean.RulesBean(

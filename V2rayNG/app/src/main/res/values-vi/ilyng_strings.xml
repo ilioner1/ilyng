@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ip_resolve_title">Phân giải IP</string>
+    <string name="ip_resolve_slot">IP %1$d</string>
+    <string name="ip_resolve_profile_required">Trước tiên hãy chọn cấu hình VLESS dùng WebSocket qua TLS.</string>
+    <string name="ip_resolve_save">Lưu địa chỉ IP</string>
+    <string name="ip_resolve_invalid">Nhập các địa chỉ IPv4 hoặc IPv6 khác nhau.</string>
+    <string name="ip_resolve_save_failed">Không thể lưu địa chỉ IP.</string>
+</resources>

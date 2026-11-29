@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ip_resolve_title">تحديد عناوين IP</string>
+    <string name="ip_resolve_slot">عنوان IP %1$d</string>
+    <string name="ip_resolve_profile_required">اختر ملف VLESS مع WebSocket وTLS أولاً.</string>
+    <string name="ip_resolve_save">حفظ عناوين IP</string>
+    <string name="ip_resolve_invalid">أدخل عناوين IPv4 أو IPv6 فريدة.</string>
+    <string name="ip_resolve_save_failed">تعذر حفظ عناوين IP.</string>
+</resources>

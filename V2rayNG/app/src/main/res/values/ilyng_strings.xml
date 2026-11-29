@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ip_resolve_title">IP Resolve</string>
+    <string name="ip_resolve_slot">IP %1$d</string>
+    <string name="ip_resolve_profile_required">Select a VLESS WebSocket over TLS profile first.</string>
+    <string name="ip_resolve_save">Save IP addresses</string>
+    <string name="ip_resolve_invalid">Enter unique IPv4 or IPv6 addresses.</string>
+    <string name="ip_resolve_save_failed">Could not save IP addresses.</string>
+</resources>

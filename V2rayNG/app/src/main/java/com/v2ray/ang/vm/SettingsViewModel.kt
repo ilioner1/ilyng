@@ -9,6 +9,7 @@ import androidx.lifecycle.viewModelScope
 import com.v2ray.ang.AppConfig
 import com.v2ray.ang.R
 import com.v2ray.ang.core.AetherCoreManager
+import com.v2ray.ang.handler.IpResolveSettings
 import com.v2ray.ang.handler.MmkvManager
 import com.v2ray.ang.handler.SettingsChangeManager
 import com.v2ray.ang.handler.SettingsManager
@@ -31,13 +32,57 @@ class SettingsViewModel(application: Application) : BaseViewModel(application) {
     private val _aetherListenPort = MutableStateFlow("")
     val aetherListenPort: StateFlow<String> = _aetherListenPort.asStateFlow()
 
+    internal data class IpResolveProfile(val guid: String, val slots: List<String>)
+
+    private val _ipResolveProfile = MutableStateFlow<IpResolveProfile?>(null)
+    internal val ipResolveProfile = _ipResolveProfile.asStateFlow()
+    private val _savingIpResolve = MutableStateFlow(false)
+    internal val savingIpResolve = _savingIpResolve.asStateFlow()
+
     init {
+        viewModelScope.launch {
+            _ipResolveProfile.value = withContext(Dispatchers.IO) {
+                val guid = MmkvManager.getSelectServer() ?: return@withContext null
+                if (!IpResolveSettings.supports(MmkvManager.decodeServerConfig(guid))) return@withContext null
+                IpResolveProfile(guid, IpResolveSettings.slots(guid))
+            }
+        }
         viewModelScope.launch {
             val stored = withContext(Dispatchers.IO) {
                 MmkvManager.decodeSettingsString(AppConfig.PREF_AETHER_LISTEN_PORT).orEmpty()
             }
             // A port set in the meantime is newer than the one read.
             _aetherListenPort.compareAndSet("", stored)
+        }
+    }
+
+    internal fun saveIpResolve(guid: String, slots: List<String>) {
+        if (guid != _ipResolveProfile.value?.guid || slots.size != IpResolveSettings.SLOT_COUNT) return
+        val normalized = slots.map { slot ->
+            IpResolveSettings.normalize(slot) ?: run {
+                toastError(R.string.ip_resolve_invalid)
+                return
+            }
+        }
+        val configured = normalized.filter(String::isNotEmpty)
+        if (configured.size != configured.distinct().size) {
+            toastError(R.string.ip_resolve_invalid)
+            return
+        }
+        if (!_savingIpResolve.compareAndSet(false, true)) return
+        viewModelScope.launch {
+            try {
+                val saved = withContext(Dispatchers.IO) { IpResolveSettings.save(guid, normalized) }
+                if (saved) {
+                    _ipResolveProfile.value = IpResolveProfile(guid, normalized)
+                    SettingsChangeManager.makeRestartService()
+                } else {
+                    LogUtil.w(AppConfig.TAG, "Could not save IP Resolve slots, guid=$guid")
+                    toastError(R.string.ip_resolve_save_failed)
+                }
+            } finally {
+                _savingIpResolve.value = false
+            }
         }
     }
 

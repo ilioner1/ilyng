@@ -13,6 +13,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -686,8 +688,42 @@ fun SettingsScreen(
                 )
             }
 
+            IpResolveSettingsSection(viewModel)
             Spacer(modifier = Modifier.height(24.dp))
             NavigationBarsSpacer()
         }
+    }
+}
+
+@Composable
+private fun IpResolveSettingsSection(viewModel: SettingsViewModel) {
+    val profile by viewModel.ipResolveProfile.collectAsStateWithLifecycle()
+    val saving by viewModel.savingIpResolve.collectAsStateWithLifecycle()
+    var expanded by rememberSaveable { mutableStateOf(false) }
+    CollapsiblePreferenceGroupHeader(
+        title = stringResource(R.string.ip_resolve_title),
+        expanded = expanded,
+        onExpandedChange = { expanded = it },
+    )
+    if (!expanded) return
+    val current = profile
+    if (current == null) {
+        Text(stringResource(R.string.ip_resolve_profile_required), modifier = Modifier.padding(16.dp))
+        return
+    }
+    var slots by rememberSaveable(current.guid, current.slots) { mutableStateOf(ArrayList(current.slots)) }
+    slots.forEachIndexed { index, ip ->
+        SettingsEditItem(
+            title = stringResource(R.string.ip_resolve_slot, index + 1),
+            value = ip,
+            onValueChanged = { value -> slots = ArrayList(slots).apply { set(index, value) } },
+        )
+    }
+    TextButton(
+        onClick = { viewModel.saveIpResolve(current.guid, slots) },
+        enabled = !saving && slots != current.slots,
+        modifier = Modifier.padding(horizontal = 16.dp),
+    ) {
+        Text(stringResource(R.string.ip_resolve_save))
     }
 }
