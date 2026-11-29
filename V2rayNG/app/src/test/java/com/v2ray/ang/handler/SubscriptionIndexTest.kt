@@ -8,6 +8,7 @@ import com.v2ray.ang.dto.entities.SubscriptionItem
 import com.v2ray.ang.dto.entities.SubscriptionUsageInfo
 import com.v2ray.ang.enums.EConfigType
 import com.v2ray.ang.util.JsonUtil
+import com.v2ray.ang.util.LogUtil
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNull
@@ -734,6 +735,8 @@ class SubscriptionIndexTest {
         tested("p1", 100)
         doReturn(false).whenever(affiliations).encode(any<String>(), any<String>())
 
+        // Reset the process-wide log level before checking Android log output.
+        LogUtil.refreshLogLevel()
         mockStatic(Log::class.java).use { log ->
             MmkvManager.encodeServerTestDelayMillis("p2", 120)
             MmkvManager.clearAllTestDelayResults(listOf("p1"))
